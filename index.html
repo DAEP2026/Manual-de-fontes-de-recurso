@@ -211,6 +211,46 @@ body{font-family:'Inter',sans-serif;background:var(--navy);color:var(--txt);min-
 .co-name{font-size:12px;color:var(--txt);line-height:1.4}
 .co-spec{font-size:11px;color:var(--txt-m);line-height:1.5;margin-top:2px}
 
+/* ══ COMBINAÇÕES ══ */
+.cb-card{--bc:var(--gold);background:var(--glass);border:1px solid rgba(255,255,255,0.07);border-left:3px solid var(--bc);border-radius:var(--r);margin-bottom:12px;padding:1.1rem 1rem 1.2rem;transition:background .18s,border-color .18s}
+.cb-card:hover{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.12);border-left-color:var(--bc)}
+.cb-grid{display:grid;grid-template-columns:1fr 200px 1fr;align-items:center;gap:0 6px}
+.cb-col{display:flex;flex-direction:column;gap:12px}
+.cb-left{padding-right:26px}.cb-right{padding-left:26px}
+.cb-collbl{font-size:8.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt-d);font-family:'Barlow Condensed',sans-serif}
+.cb-left .cb-collbl{text-align:right}
+.cb-row{display:flex;align-items:center}
+.cb-left .cb-row{justify-content:flex-end}
+.cb-det{position:relative;background:rgba(255,255,255,0.04);border:1px solid var(--bc);border-radius:9px;padding:7px 14px;text-align:center;min-width:130px;flex-shrink:0}
+.cb-det b{display:block;font-size:11.5px;font-weight:600;color:var(--txt)}
+.cb-det span{font-size:10.5px;color:var(--txt-m);font-family:monospace}
+.cb-det.cb-extra{border-style:dashed}
+.cb-det::after{content:'';position:absolute;top:50%;width:26px;height:2px;background:var(--bc);opacity:.55}
+.cb-left .cb-det::after{right:-27px}.cb-right .cb-det::after{left:-27px}
+.cb-link{width:14px;height:2px;background:var(--bc);opacity:.4;flex-shrink:0}
+.cb-cos{display:flex;flex-direction:column;gap:4px}
+.cb-co{font-family:monospace;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:12px;white-space:nowrap;text-align:center}
+.cb-hub{display:flex;flex-direction:column;align-items:center;text-align:center}
+.cb-circle{width:132px;height:132px;border-radius:50%;border:3px solid var(--bc);background:radial-gradient(circle,rgba(255,255,255,0.07),rgba(6,14,28,0.9));box-shadow:0 0 22px rgba(255,255,255,0.05);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cb-circle small{letter-spacing:2.5px;font-size:9px;color:var(--txt-m);font-family:'Barlow Condensed',sans-serif;text-transform:uppercase}
+.cb-circle strong{font-family:'Barlow Condensed',sans-serif;font-size:42px;color:var(--gold);line-height:1;font-weight:700}
+.cb-name{font-size:11px;color:var(--txt);margin-top:9px;line-height:1.35;max-width:195px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cb-badge{margin-top:7px}
+.cb-legend{font-size:11px;color:var(--txt-m);line-height:1.6;margin-bottom:1.2rem}
+.cb-legend .cb-sw{display:inline-block;width:22px;height:11px;border:1px dashed var(--gold);border-radius:3px;vertical-align:middle;margin:0 4px 0 2px}
+@media(max-width:760px){
+  .cb-grid{grid-template-columns:1fr;gap:14px 0}
+  .cb-hub{order:-1}
+  .cb-left,.cb-right{padding:0}
+  .cb-left .cb-collbl{text-align:left}
+  .cb-left .cb-row{flex-direction:row-reverse;justify-content:flex-end}
+  .cb-det::after{display:none}
+  .cb-row{flex-wrap:wrap;gap:6px}
+  .cb-link{display:none}
+  .cb-cos{flex-direction:row;flex-wrap:wrap;margin-left:8px}
+  .cb-left .cb-cos{margin-left:0;margin-right:8px}
+}
+
 /* ══ DET GRID ══ */
 .det-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:9px}
 .det-card{background:var(--glass);border:1px solid rgba(255,255,255,0.06);border-radius:var(--rs);padding:.85rem;transition:border-color .18s}
@@ -270,6 +310,7 @@ footer span{color:var(--orange);opacity:.7}
     <button class="tab-btn" onclick="switchTab('fontes',this)">Fontes de Recursos</button>
     <button class="tab-btn" onclick="switchTab('cos',this)">Cód. de Acompanhamento</button>
     <button class="tab-btn" onclick="switchTab('dets',this)">Detalhamentos</button>
+    <button class="tab-btn" onclick="switchTab('combos',this)">Combinações</button>
   </div>
 </nav>
 
@@ -380,6 +421,34 @@ footer span{color:var(--orange);opacity:.7}
     <button class="fpill fpill-saude" onclick="setDetFilter('indireta',this)">Indiretas (50–99)</button>
   </div>
   <div class="det-grid" id="det-grid"></div>
+</div>
+
+<!-- ══ COMBINAÇÕES ══ -->
+<div id="panel-combos" class="panel">
+  <div class="cb-legend">Consolidação do <b>Anexo III</b>: para cada fonte, os detalhamentos que podem ser usados com ela — Tesouro (00–49) à esquerda e Administração Indireta (50–99) à direita — e os Códigos de Acompanhamento (CO) permitidos em cada detalhamento. Caixa tracejada <span class="cb-sw"></span> = combinação complementar, em uso no relatório de fontes ativas ou prevista nos Anexos I/II, que não consta no Anexo III (CO 0000).</div>
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" id="search-combos" type="text" placeholder="Buscar por fonte, nome, detalhamento (ex.: 500.14) ou CO…" oninput="filterCombos()">
+    </div>
+    <div class="filter-row" id="combos-filters">
+      <button class="fpill fpill-all active" onclick="setComboFilter('',this)">Todos</button>
+      <button class="fpill fpill-livres" onclick="setComboFilter('livres',this)">Recursos Livres</button>
+      <button class="fpill fpill-educacao" onclick="setComboFilter('educacao',this)">Educação</button>
+      <button class="fpill fpill-saude" onclick="setComboFilter('saude',this)">Saúde</button>
+      <button class="fpill fpill-assistencia" onclick="setComboFilter('assistencia',this)">Assist. Social</button>
+      <button class="fpill fpill-transferencias" onclick="setComboFilter('transferencias',this)">Transferências</button>
+      <button class="fpill fpill-legais" onclick="setComboFilter('legais',this)">Vinc. Legais</button>
+      <button class="fpill fpill-previdencia" onclick="setComboFilter('previdencia',this)">Previdência</button>
+      <button class="fpill fpill-extraorcamentarias" onclick="setComboFilter('extraorcamentarias',this)">Extraorçamentárias</button>
+      <button class="fpill fpill-outras" onclick="setComboFilter('outras',this)">Outras</button>
+    </div>
+  </div>
+  <div id="combos-list"></div>
+  <div class="empty" id="combos-empty" style="display:none">
+    <svg width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <p>Nenhuma combinação encontrada.</p>
+  </div>
 </div>
 
 </main>
@@ -521,8 +590,48 @@ function setDetFilter(range,btn){
   document.querySelectorAll('#panel-dets .fpill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
 }
 
+/* ══ COMBINAÇÕES ══ */
+const BLOCK_VAR={livres:'--c-livres',educacao:'--c-edu',saude:'--c-saude',assistencia:'--c-assist',transferencias:'--c-transf',legais:'--c-legais',previdencia:'--c-prev',extraorcamentarias:'--c-extra',outras:'--c-outras'};
+let cBlock='';
+function comboCOChip(co){
+  const {bg,border,color}=coStyle(co);const t=co===0?'Sem CO (0000)':(co+' — '+(CO_NAMES[co]||''));
+  return '<span class="cb-co" title="'+t.replace(/"/g,'&quot;')+'" style="background:'+bg+';border:1px solid '+border+';color:'+color+'">CO '+String(co).padStart(4,'0')+'</span>';
+}
+function comboRow(f,det,side){
+  const cos=COMBOS[f.code][det];const ex=COMBOS_EXTRA.includes(f.code+'.'+det);
+  const dn=(DETALHAMENTOS.find(x=>x.code===det)||{}).name||'';
+  const node='<div class="cb-det'+(ex?' cb-extra':'')+'" title="'+(dn?dn.replace(/"/g,'&quot;'):'')+(ex?' · combinação complementar (fora do Anexo III)':'')+'"><b>Detalhamento '+det+'</b><span>('+f.code+'.'+det+')</span></div>';
+  const cs='<div class="cb-cos">'+cos.map(comboCOChip).join('')+'</div>';
+  return side==='l'?'<div class="cb-row">'+cs+'<div class="cb-link"></div>'+node+'</div>':'<div class="cb-row">'+node+'<div class="cb-link"></div>'+cs+'</div>';
+}
+function renderCombos(){
+  const list=FONTES.filter(f=>COMBOS[f.code]);
+  document.getElementById('combos-list').innerHTML=list.map(f=>{
+    const dets=Object.keys(COMBOS[f.code]).sort();
+    const tes=dets.filter(x=>+x<50),ind=dets.filter(x=>+x>=50);
+    const search=(f.code+' '+f.name+' '+dets.map(x=>f.code+'.'+x+' '+COMBOS[f.code][x].map(c=>String(c).padStart(4,'0')).join(' ')).join(' ')).toLowerCase();
+    return '<div class="cb-card" data-block="'+f.block+'" data-search="'+search.replace(/"/g,'')+'" style="--bc:var('+(BLOCK_VAR[f.block]||'--gold')+')">'+
+      '<div class="cb-grid">'+
+      '<div class="cb-col cb-left">'+(tes.length?'<span class="cb-collbl">Tesouro (00–49)</span>'+tes.map(x=>comboRow(f,x,'l')).join(''):'')+'</div>'+
+      '<div class="cb-hub"><div class="cb-circle"><small>Fonte</small><strong>'+f.code+'</strong></div><div class="cb-name" title="'+f.name.replace(/"/g,'&quot;')+'">'+f.name+'</div><span class="fc-badge fpill-'+f.block+' cb-badge">'+(BLOCK_LABELS[f.block]||f.block)+'</span></div>'+
+      '<div class="cb-col cb-right">'+(ind.length?'<span class="cb-collbl">Indiretas (50–99)</span>'+ind.map(x=>comboRow(f,x,'r')).join(''):'')+'</div>'+
+      '</div></div>';
+  }).join('');
+  applyComboFilter();
+}
+function applyComboFilter(){
+  const q=(document.getElementById('search-combos').value||'').toLowerCase().trim();let v=0;
+  document.querySelectorAll('#combos-list .cb-card').forEach(c=>{
+    const s=(!cBlock||c.dataset.block===cBlock)&&(!q||c.dataset.search.includes(q));
+    c.style.display=s?'block':'none';if(s)v++;
+  });
+  document.getElementById('combos-empty').style.display=v===0?'block':'none';
+}
+function filterCombos(){applyComboFilter()}
+function setComboFilter(b,btn){cBlock=b;document.querySelectorAll('#combos-filters .fpill').forEach(x=>x.classList.remove('active'));btn.classList.add('active');applyComboFilter()}
+
 /* ══ INIT ══ */
-renderFontes();renderCOs();renderDets();
+renderFontes();renderCOs();renderDets();renderCombos();
 </script>
 </body>
 </html>
