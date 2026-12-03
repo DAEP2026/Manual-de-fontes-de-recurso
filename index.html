@@ -142,6 +142,13 @@ main{padding-block:40px 20px;min-height:60vh}
 .more{display:block;margin:26px auto 0;border:1px solid var(--hair);background:var(--glass);border-radius:999px;padding:10px 28px;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
 .more:hover{border-color:var(--sky)}
 
+button.chip.lk{cursor:pointer;font-family:inherit;transition:all .2s}
+button.chip.lk:hover{background:var(--orange);color:#1b1208;border-color:var(--orange);transform:translateY(-1px)}
+.dc,.tbl tr{scroll-margin-top:90px}
+.flash{animation:flash 2.4s ease}
+@keyframes flash{0%,60%{box-shadow:0 0 0 2px var(--orange),0 0 28px -4px var(--orange)}100%{box-shadow:0 0 0 0 transparent}}
+.tbl tr.flash td{animation:flashbg 2.4s ease}
+@keyframes flashbg{0%,60%{background:color-mix(in srgb,var(--orange) 18%,transparent)}100%{background:transparent}}
 /* ── Códigos de acompanhamento ── */
 .tblwrap{overflow-x:auto;border-radius:24px}
 .tbl{width:100%;border-collapse:separate;border-spacing:0;min-width:640px}
@@ -406,13 +413,22 @@ function renderFontes(){
    '<article class="glass fc" style="--c:'+BC[f.block]+'"><div class="fc-code">'+f.code+'</div><div style="min-width:0"><div class="fc-head"><span class="fc-name">'+esc(f.name)+'</span><span class="badge">'+BL[f.block]+'</span></div>'+
    '<p class="spec clamp">'+esc(f.spec)+'</p>'+(f.spec&&f.spec.length>200?'<button class="link" data-more>Ler mais</button>':'')+
    '<div class="chip-row">'+
-   '<div><span class="lbl">Detalhamentos compatíveis</span><div class="chips">'+(f.dets&&f.dets.length?f.dets.map(d=>'<span class="chip">'+d+'</span>').join(''):'<span class="chip none">—</span>')+'</div></div>'+
-   '<div><span class="lbl">COs aplicáveis</span><div class="chips">'+(f.cos&&f.cos.length?f.cos.map(c=>'<span class="chip co" style="--c:'+coColor(c)+'">'+(c===0?'Sem CO':pad(c))+'</span>').join(''):'<span class="chip none">—</span>')+'</div></div>'+
+   '<div><span class="lbl">Detalhamentos compatíveis</span><div class="chips">'+(f.dets&&f.dets.length?f.dets.map(d=>'<button class="chip lk" data-jd="'+d+'" title="Ver detalhamento '+d+'">'+d+'</button>').join(''):'<span class="chip none">—</span>')+'</div></div>'+
+   '<div><span class="lbl">COs aplicáveis</span><div class="chips">'+(f.cos&&f.cos.length?f.cos.map(c=>'<button class="chip co lk" data-jc="'+c+'" style="--c:'+coColor(c)+'" title="Ver código de acompanhamento '+pad(c)+'">'+(c===0?'Sem CO':pad(c))+'</button>').join(''):'<span class="chip none">—</span>')+'</div></div>'+
    '</div></div></article>').join('');
   $('#e-fontes').hidden=all.length>0;
   const rest=all.length-show.length;$('#more').hidden=rest<=0;$('#more').textContent='Mostrar mais ('+rest+')';
 }
-$('#g-fontes').addEventListener('click',e=>{const b=e.target.closest('[data-more]');if(b){const p=b.previousElementSibling;const o=p.classList.toggle('clamp');b.textContent=o?'Ler mais':'Ler menos'}});
+function jump(id,reset){
+  reset();tab(id.startsWith('det')?'dets':'cos',false);
+  const el=document.getElementById(id);if(!el)return;
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+}
+$('#g-fontes').addEventListener('click',e=>{
+  const jd=e.target.closest('[data-jd]'),jc=e.target.closest('[data-jc]');
+  if(jd){jump('det-'+jd.dataset.jd,()=>{dr='';renderDets()});return}
+  if(jc){jump('co-'+jc.dataset.jc,()=>{cg='';renderCos()});return}const b=e.target.closest('[data-more]');if(b){const p=b.previousElementSibling;const o=p.classList.toggle('clamp');b.textContent=o?'Ler mais':'Ler menos'}});
 buildChips($('#f-fontes'),()=>fBlock,b=>{fBlock=b;fLimit=10;renderFontes()},FONTES);
 $('#q-fontes').addEventListener('input',()=>{fLimit=10;renderFontes()});
 $('#more').onclick=()=>{fLimit+=20;renderFontes()};
@@ -422,7 +438,7 @@ let cg='';
 const groups=[...new Set(COS_FULL.map(c=>c.group))];
 function renderCos(){
   $('#f-cos').innerHTML=['',...groups].map(g=>'<button class="fpill" data-g="'+esc(g)+'" style="--c:'+(g?coColor(COS_FULL.find(c=>c.group===g).code):'')+'" aria-pressed="'+(cg===g)+'">'+(g?'<i></i>'+esc(g):'Todos')+' <em>'+(g?COS_FULL.filter(c=>c.group===g).length:COS_FULL.length)+'</em></button>').join('');
-  $('#t-cos').innerHTML=COS_FULL.filter(c=>!cg||c.group===cg).map(c=>'<tr style="--c:'+coColor(c.code)+'"><td><span class="n">'+pad(c.code)+'</span><span class="g">'+esc(c.group)+'</span></td><td class="nm">'+esc(CO_NAMES[c.code]||'')+'</td><td class="sp2">'+esc(CO_SPECS[c.code]||'')+'</td></tr>').join('');
+  $('#t-cos').innerHTML=COS_FULL.filter(c=>!cg||c.group===cg).map(c=>'<tr id="co-'+c.code+'" style="--c:'+coColor(c.code)+'"><td><span class="n">'+pad(c.code)+'</span><span class="g">'+esc(c.group)+'</span></td><td class="nm">'+esc(CO_NAMES[c.code]||'')+'</td><td class="sp2">'+esc(CO_SPECS[c.code]||'')+'</td></tr>').join('');
 }
 $('#f-cos').addEventListener('click',e=>{const b=e.target.closest('.fpill');if(b){cg=b.dataset.g;renderCos()}});
 
@@ -430,7 +446,7 @@ $('#f-cos').addEventListener('click',e=>{const b=e.target.closest('.fpill');if(b
 let dr='';
 function renderDets(){
   $('#f-dets').innerHTML=[['','Todos'],['tesouro','Tesouro · 00–49'],['indireta','Indiretas · 50–99']].map(([k,t])=>'<button class="fpill" data-r="'+k+'" aria-pressed="'+(dr===k)+'">'+t+'</button>').join('');
-  $('#g-dets').innerHTML=DETALHAMENTOS.filter(d=>!dr||d.range===dr).map(d=>'<article class="glass dc"><div class="dc-h"><span class="dc-code">'+d.code+'</span><span class="dc-r">'+(d.range==='tesouro'?'Tesouro':'Indireta')+'</span></div><div class="dc-name">'+esc(d.name)+'</div><div class="dc-desc">'+esc(d.desc)+'</div></article>').join('');
+  $('#g-dets').innerHTML=DETALHAMENTOS.filter(d=>!dr||d.range===dr).map(d=>'<article class="glass dc" id="det-'+d.code+'"><div class="dc-h"><span class="dc-code">'+d.code+'</span><span class="dc-r">'+(d.range==='tesouro'?'Tesouro':'Indireta')+'</span></div><div class="dc-name">'+esc(d.name)+'</div><div class="dc-desc">'+esc(d.desc)+'</div></article>').join('');
 }
 $('#f-dets').addEventListener('click',e=>{const b=e.target.closest('.fpill');if(b){dr=b.dataset.r;renderDets()}});
 
